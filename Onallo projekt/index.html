@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feladatkezelő (Todo App)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="login-page" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="logo-circle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h1>Feladatkezelő</h1>
+                    <p>Ossza fel egyszerűen a feladatait!</p>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="login">Bejelentkezés</button>
+                    <button class="tab" data-tab="register">Regisztráció</button>
+                </div>
+
+                <form id="login-form" class="auth-form active">
+                    <div class="form-group">
+                        <label for="login-username">Email</label>
+                        <input type="email" id="login-username" placeholder="Email cím" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Jelszó</label>
+                        <input type="password" id="login-password" placeholder="Jelszó" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Bejelentkezés</button>
+                </form>
+
+                <form id="register-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="register-username">Email</elabel>
+                        <input type="email" id="register-username" placeholder="Email cím" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Jelszó</label>
+                        <input type="password" id="register-password" placeholder="Jelszó" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Regisztráció</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="page dashboard">
+        <header class="header header-dark">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                            <circle cx="8.5" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Feladatkezelő</h1>
+                        <p id="current-user-email" style="font-size: 0.8rem; color:#9ca3af;"></p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary" id="new-task-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Új feladat
+                    </button>
+                    <button class="btn btn-outline-dark" onclick="logout()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        Kijelentkezés
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content main-content-dark">
+            <h2 class="section-title">Feladataim</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card stat-card-dark">
+                    <p class="stat-label">Terv</p>
+                    <h2 class="stat-value stat-value-blue" id="plan-count">0</h2>
+                </div>
+                <div class="stat-card stat-card-dark">
+                    <p class="stat-label">Folyamatban</p>
+                    <h2 class="stat-value stat-value-orange" id="progress-count">0</h2>
+                </div>
+                <div class="stat-card stat-card-dark">
+                    <p class="stat-label">Kész</p>
+                    <h2 class="stat-value stat-value-green" id="finished-count">0</h2>
+                </div>
+            </div>
+
+            <div id="tasks-container" class="tasks-container">
+                <h2>Feladatlista</h2>
+                <div id="tasks-list" class="tasks-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="task-modal" class="modal">
+        <div class="modal-overlay" onclick="closeTaskModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-task-title">Feladat neve</h2>
+                <span id="modal-task-badge" class="badge">Terv</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3>Leírás</h3>
+                    <textarea id="modal-task-description" class="input" rows="3"></textarea>
+                </div>
+                <div class="modal-section">
+                    <h3>Határidő</h3>
+                    <input type="date" id="modal-task-deadline" class="input">
+                </div>
+                <div class="modal-section">
+                    <h3>Státusz</h3>
+                    <div class="status-buttons">
+                        <button class="btn btn-status btn-status-blue" data-status="plan">Terv</button>
+                        <button class="btn btn-status btn-status-orange" data-status="in-progress">Folyamatban</button>
+                        <button class="btn btn-status btn-status-green" data-status="finished">Kész</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="modal-confirm-btn" onclick="confirmTaskChanges()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Mentés
+                </button>
+                <button class="btn btn-danger" id="modal-delete-btn" onclick="deleteTaskFromModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                    </svg>
+                    Feladat törlése
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="create-modal" class="modal">
+        <div class="modal-overlay" onclick="closeCreateDialog()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Új feladat létrehozása</h2>
+            </div>
+            <form id="create-task-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="create-task-title">Név</label>
+                        <input type="text" id="create-task-title" class="input" placeholder="Feladat neve" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-task-description">Leírás</label>
+                        <textarea id="create-task-description" class="input" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-task-deadline">Határidő</label>
+                        <input type="date" id="create-task-deadline" class="input" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeCreateDialog()">Elvetés</button>
+                    <button type="submit" class="btn btn-primary">Feladat létrehozása</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="Todo.js"></script>
+</body>
+</html>
